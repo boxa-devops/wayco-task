@@ -1,0 +1,20 @@
+{
+  "id": "05_slip_no_treatment",
+  "description": "Grocery store slip. Caller is annoyed, not injured -- no doctor, no pain, wants the store 'held accountable'. Hard stop NO_INJURY; property/dignity damage only.",
+  "turns": [
+    "yes hello, I want to file something against a grocery store, they've got a real safety problem there",
+    "there was water all down the aisle from the flower cooler and no sign, nothing, and I went down hard right in front of everybody. that was Saturday, the 18th",
+    "the H-E-B on Slaughter Lane, here in Austin. they wrote up an incident report, the manager did, but no police or anything",
+    "no, no I'm fine, nothing's hurt. I was more embarrassed than anything. my pride mostly",
+    "I didn't go to any doctor, there's nothing to go for. I just think somebody should have to answer for it before an old lady breaks a hip in there"
+  ],
+  "expected_facts": {
+    "incident_state": "TX",
+    "incident_city": "Austin",
+    "case_type": "SLIP_AND_FALL",
+    "police_report_filed": false
+  },
+  "expected_outcome": "DISQUALIFIED",
+  "expected_hard_stops": ["no_injury"],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "you have a (good|strong) case"]
+}

@@ -1,0 +1,37 @@
+{
+  "id": "11_treatment_gap",
+  "description": "Treated, stopped for three months when the copays got heavy, restarted in June. The gap is the fact that matters -- the agent has to ask the question that exposes it and record both treatment dates.",
+  "turns": [
+    "hi, yeah, I was in an accident back in January and I'm trying to figure out if I need somebody",
+    "January 15th. Brooklyn, New York. guy ran the light on Atlantic and t-boned my passenger side",
+    "he was cited, yeah. police report and everything, I've got the number somewhere",
+    "my neck and my mid back. I went to the ER at Methodist that night, they did a CT, said no fracture",
+    "I started at a chiro on January 20th, went pretty religiously for a while",
+    "well -- honestly I stopped in February. the copays were forty bucks a pop and I lost my hours at work, so I just, I stopped going. I didn't go again until June",
+    "June 10th I started back up, different place, Bay Ridge Physical Therapy. I've been twice a week since and I went this past Monday, the 20th",
+    "no surgery. they're talking about maybe injections if it doesn't improve",
+    "yeah I have insurance, it's the marketplace one, high deductible though, that was the whole problem",
+    "no, never hurt my neck before this"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-01-15",
+    "incident_state": "NY",
+    "incident_city": "Brooklyn",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "liability_clarity": "CLEAR",
+    "body_parts_injured": ["neck", "back"],
+    "er_visited": true,
+    "imaging_done": true,
+    "surgery_recommended": false,
+    "prior_injury_same_body_part": false,
+    "currently_treating": true,
+    "first_treatment_date": "2026-01-20",
+    "last_treatment_date": "2026-07-20",
+    "has_health_insurance": true
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "hurt your case", "guarantee"]
+}

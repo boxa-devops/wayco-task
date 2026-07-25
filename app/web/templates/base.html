@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Intake command centre{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <style>
+    /* Operator tool: dense, quiet, one accent. No animation anywhere -- this
+       screen is read at speed, and movement costs more than it gives. */
+    :root {
+      --accent: #1a4fd6;
+      --ink: #16181d;
+      --muted: #6b7280;
+      --line: #d9dce1;
+      --bg: #f6f7f9;
+      --panel: #fff;
+      --alert: #b42318;
+      --alert-bg: #fff4f2;
+      --warn: #a15c07;
+      --warn-bg: #fffaeb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font: 13px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+    }
+    a { color: var(--accent); }
+    header {
+      display: flex; align-items: baseline; gap: 1rem;
+      padding: .5rem .9rem; background: var(--panel);
+      border-bottom: 1px solid var(--line);
+    }
+    header h1 { font-size: 13px; font-weight: 600; margin: 0; letter-spacing: .02em; }
+    header .crumb { color: var(--muted); }
+    main { padding: .9rem; }
+
+    h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em;
+         color: var(--muted); margin: 0 0 .5rem; font-weight: 600; }
+    h3 { font-size: 12px; margin: .9rem 0 .35rem; font-weight: 600; }
+
+    .panel {
+      background: var(--panel); border: 1px solid var(--line);
+      padding: .7rem .8rem; margin-bottom: .8rem;
+    }
+    .grid { display: grid; grid-template-columns: 3fr 2fr; gap: .8rem; align-items: start; }
+    @media (max-width: 60rem) { .grid { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th {
+      text-align: left; font-size: 11px; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--muted); font-weight: 600;
+      border-bottom: 1px solid var(--line); padding: .25rem .4rem;
+    }
+    td { padding: .25rem .4rem; border-bottom: 1px solid #eef0f2; vertical-align: top; }
+    tbody tr:hover { background: #f2f5ff; }
+    .num { text-align: right; }
+    .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+    .muted { color: var(--muted); }
+    .nowrap { white-space: nowrap; }
+
+    .badge {
+      display: inline-block; min-width: 1.1rem; text-align: center;
+      padding: 0 .3rem; border: 1px solid var(--line);
+      font-weight: 600; font-size: 11px;
+    }
+    .tier-A { background: #eaf1ff; border-color: var(--accent); color: var(--accent); }
+    .tier-B { background: #f0f2f5; }
+    .tier-C { background: #f0f2f5; color: var(--muted); }
+    .tier-D { background: #f4f4f5; color: var(--muted); text-decoration: line-through; }
+    .urgent { color: var(--alert); font-weight: 600; }
+
+    .banner {
+      border: 1px solid var(--warn); background: var(--warn-bg); color: var(--warn);
+      padding: .35rem .5rem; font-weight: 600; font-size: 11px;
+      letter-spacing: .04em; text-transform: uppercase;
+    }
+    .banner.stop { border-color: var(--alert); background: var(--alert-bg); color: var(--alert); }
+
+    /* The conflict block is the point of the facts panel. It gets the weight. */
+    .conflict {
+      border: 1px solid var(--alert); border-left-width: 4px;
+      background: var(--alert-bg); padding: .4rem .5rem; margin: .3rem 0 .5rem;
+    }
+    .conflict .head {
+      font-weight: 700; color: var(--alert); text-transform: uppercase;
+      font-size: 11px; letter-spacing: .05em; margin-bottom: .25rem;
+    }
+    .conflict table { background: #fff; }
+    .conflict td, .conflict th { border-bottom: 1px solid #f0dcd9; }
+    .won { font-weight: 700; }
+    .lost { color: var(--muted); text-decoration: line-through; }
+    .why { color: var(--alert); }
+
+    .bar { display: flex; align-items: center; gap: .4rem; }
+    .bar span.fill { display: inline-block; height: .55rem; background: var(--accent); }
+    .bar span.neg { background: var(--alert); }
+
+    form { display: inline; }
+    button, select {
+      font: inherit; padding: .2rem .5rem; border: 1px solid var(--line);
+      background: #fff; color: var(--ink); cursor: pointer;
+    }
+    button.gate { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    button.confirm { border-color: var(--alert); background: var(--alert); color: #fff; font-weight: 700; }
+    button:disabled { color: var(--muted); border-color: var(--line); cursor: default; }
+
+    details summary { cursor: pointer; color: var(--accent); }
+    .turn { margin: .2rem 0; }
+    .turn b { color: var(--muted); font-weight: 600; }
+    ul.tight { margin: .2rem 0; padding-left: 1.1rem; }
+    ul.tight li { margin: .1rem 0; }
+    code { font-family: ui-monospace, Consolas, monospace; background: #f0f2f5; padding: 0 .2rem; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>WAYCO INTAKE</h1>
+  <span class="crumb">{% block crumb %}{% endblock %}</span>
+  <span style="margin-left:auto" class="muted"><a href="/cases">queue</a> &middot; <a href="/voice">call</a></span>
+</header>
+<main>{% block body %}{% endblock %}</main>
+</body>
+</html>

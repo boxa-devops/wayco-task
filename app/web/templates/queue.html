@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Lead queue{% endblock %}
+{% block crumb %}lead queue{% endblock %}
+
+{% block body %}
+<div class="panel">
+  <div style="display:flex; align-items:center; gap:.6rem; margin-bottom:.5rem;">
+    <h2 style="margin:0">Lead queue</h2>
+    <span class="muted">score desc &middot; deterministic, from <code>domain.triage</code></span>
+
+    <form style="margin-left:auto" hx-get="/cases" hx-target="#queue-body" hx-swap="innerHTML">
+      <label class="muted" for="tier">tier</label>
+      <select id="tier" name="tier" hx-get="/cases" hx-target="#queue-body"
+              hx-include="[name='status']">
+        <option value="">all</option>
+        {% for t in tiers %}
+          <option value="{{ t }}" {% if t == tier %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+
+      <label class="muted" for="status">status</label>
+      <select id="status" name="status" hx-get="/cases" hx-target="#queue-body"
+              hx-include="[name='tier']">
+        <option value="">all</option>
+        {% for s in statuses %}
+          <option value="{{ s }}" {% if s == status %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th class="num">score</th>
+        <th>tier</th>
+        <th>caller</th>
+        <th>type</th>
+        <th>DOL</th>
+        <th class="num">SOL days</th>
+        <th>status</th>
+        <th>outcome</th>
+      </tr>
+    </thead>
+    <tbody id="queue-body">{% include "_queue_rows.html" %}</tbody>
+  </table>
+</div>
+{% endblock %}

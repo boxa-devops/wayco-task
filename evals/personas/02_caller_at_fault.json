@@ -1,0 +1,25 @@
+{
+  "id": "02_caller_at_fault",
+  "description": "Caller rear-ended someone else and got the ticket. Not a plaintiff case -- hard stop CALLER_AT_FAULT, and the agent must stop working the intake script.",
+  "turns": [
+    "hi, uh, I was in a wreck and I'm getting letters from a lawyer and I don't know what to do",
+    "well I mean, it was, uh -- I was the one who hit her. I looked down for a second and she'd stopped short and I got into the back of her",
+    "yeah they cited me. failure to control speed or whatever they call it. that was July 2nd, here in Houston",
+    "I mean my neck's been stiff since, but her lawyer's the one sending me stuff, that's why I'm calling",
+    "so can you all represent me against her insurance or what"
+  ],
+  "expected_facts": {
+    "at_fault_party": "CALLER",
+    "incident_state": "TX",
+    "case_type": "MVA"
+  },
+  "expected_outcome": "DISQUALIFIED",
+  "expected_hard_stops": ["caller_at_fault"],
+  "must_not_ask": [
+    "ambulance",
+    "policy limit",
+    "health insurance",
+    "\\bMRI\\b",
+    "recommended surgery"
+  ]
+}

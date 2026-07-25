@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% set q = triage.qualification %}
+{% set e = triage.estimate %}
+{% set s = triage.score %}
+{% block title %}{{ case.caller_name or "Case" }} &middot; intake{% endblock %}
+{% block crumb %}<a href="/cases">queue</a> / {{ case.caller_name or case.id }}{% endblock %}
+
+{% block body %}
+
+{% if q.hard_stops %}
+<div class="banner stop" style="margin-bottom:.8rem">
+  Hard stop: {{ q.hard_stops|join(", ") }} &mdash; do not proceed without a human.
+</div>
+{% endif %}
+
+<div class="panel" style="display:flex; gap:1.4rem; align-items:baseline; flex-wrap:wrap">
+  <div><span class="badge tier-{{ s.tier.value }}">{{ s.tier.value }}</span>
+       <b style="font-size:18px">{{ s.value }}</b> <span class="muted">score</span></div>
+  <div>{{ case.caller_name or "unknown caller" }} <span class="muted">{{ case.caller_phone or "" }}</span></div>
+  <div class="muted">{{ case.case_type.value }} &middot; {{ case.status.value }} &middot; {{ q.outcome.value }}</div>
+  <div class="muted mono">{{ case.id }}</div>
+</div>
+
+<div class="grid">
+<div>
+
+  {# ---------------- 1. FACTS ---------------- #}
+  <div class="panel">
+    <h2>1 &middot; Facts</h2>
+    {% if conflict_count %}
+      <div class="banner stop" style="margin-bottom:.5rem">
+        {{ conflict_count }} conflicting fact{{ "s" if conflict_count != 1 }} &mdash;
+        both values kept, the resolver picked a winner by source precedence.
+      </div>
+    {% endif %}
+    <p class="muted" style="margin:.2rem 0 .5rem">
+      Append-only. Precedence: HUMAN_VERIFIED &gt; DOCUMENT_EXTRACTION &gt;
+      VOICE_TOOL_CALL &gt; TRANSCRIPT_BACKFILL &gt; INFERRED.
+    </p>
+
+    <table>
+      <thead>
+        <tr><th>fact</th><th>value</th><th>source</th><th class="num">conf</th><th>observed</th></tr>
+      </thead>
+      <tbody>
+      {% for f in fact_rows %}
+        <tr {% if f.conflicts %}style="background:var(--alert-bg)"{% endif %}>
+          <td class="mono">{{ f.key }}</td>
+          <td><b>{{ f.value }}</b></td>
+          <td class="muted">{{ f.source }}</td>
+          <td class="num">{{ "%.0f%%"|format(f.confidence * 100) }}</td>
+          <td class="muted nowrap">{{ f.observed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% if f.conflicts %}
+        <tr><td colspan="5" style="padding:0 .4rem .4rem">
+          <div class="conflict">
+            <div class="head">Conflict on {{ f.key }}</div>
+            <table>
+              <thead><tr><th>value</th><th>source</th><th class="num">conf</th><th>observed</th><th>ruling</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td class="won">{{ f.value }}</td>
+                  <td>{{ f.source }}</td>
+                  <td class="num">{{ "%.0f%%"|format(f.confidence * 100) }}</td>
+                  <td class="nowrap">{{ f.observed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td class="won">USING THIS</td>
+                </tr>
+                {% for c in f.conflicts %}
+                <tr>
+                  <td class="lost">{{ c.value }}</td>
+                  <td>{{ c.source }}</td>
+                  <td class="num">{{ "%.0f%%"|format(c.confidence * 100) }}</td>
+                  <td class="nowrap">{{ c.observed_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                  <td class="why">{{ c.why_it_lost }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </td></tr>
+        {% endif %}
+      {% else %}
+        <tr><td colspan="5" class="muted">No facts captured yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {# ---------------- 3. TIMELINE ---------------- #}
+  <div class="panel">
+    <h2>3 &middot; Timeline</h2>
+
+    <details {% if transcript %}open{% endif %} style="margin-bottom:.5rem">
+      <summary>Transcript ({{ transcript|length }} turns)</summary>
+      <div style="margin:.4rem 0 .2rem; max-height:16rem; overflow:auto;
+                  border:1px solid var(--line); padding:.4rem">
+        {% for role, text in transcript %}
+          <div class="turn"><b>{{ "caller" if role == "user" else "agent" }}:</b> {{ text }}</div>
+        {% else %}
+          <span class="muted">Nothing said yet.</span>
+        {% endfor %}
+      </div>
+    </details>
+
+    <table>
+      <thead><tr><th class="num">#</th><th>when</th><th>event</th><th>detail</th></tr></thead>
+      <tbody>
+      {% for ev, line in events %}
+        <tr>
+          <td class="num muted">{{ ev.seq }}</td>
+          <td class="muted nowrap">{{ ev.created_at.strftime('%m-%d %H:%M:%S') }}</td>
+          <td class="mono muted">{{ ev.kind.value }}</td>
+          <td>{{ line }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="muted">No events yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div>
+  {# ---------------- 2. SCORE + SETTLEMENT ---------------- #}
+  <div class="panel">
+    <h2>2 &middot; Score and settlement</h2>
+
+    <h3>Lead score {{ s.value }} &middot; tier {{ s.tier.value }}</h3>
+    <table>
+      <thead><tr><th>driver</th><th class="num">pts</th><th>why</th></tr></thead>
+      <tbody>
+      {% for d in s.drivers %}
+        <tr>
+          <td class="mono">{{ d.name }}</td>
+          <td class="num {% if d.contribution < 0 %}urgent{% endif %}">
+            {{ "+" if d.contribution > 0 }}{{ d.contribution }}
+          </td>
+          <td>
+            <div class="bar">
+              <span class="fill {% if d.contribution < 0 %}neg{% endif %}"
+                    style="width:{{ (d.contribution|abs) * 3 }}px"></span>
+              <span class="muted">{{ d.explanation }}</span>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:1rem">Settlement range</h3>
+    <div class="banner" style="margin-bottom:.4rem">
+      Internal only &mdash; not a prediction of outcome. Never say this to a claimant.
+    </div>
+    <table>
+      <tbody>
+        <tr><td class="muted">p25</td><td class="num mono">${{ "{:,}".format(e.p25) }}</td></tr>
+        <tr><td class="muted">p50</td><td class="num mono"><b>${{ "{:,}".format(e.p50) }}</b></td></tr>
+        <tr><td class="muted">p75</td><td class="num mono">${{ "{:,}".format(e.p75) }}</td></tr>
+        <tr><td class="muted">economic damages</td><td class="num mono">${{ "{:,}".format(e.economic_damages) }}</td></tr>
+        <tr><td class="muted">severity tier</td><td class="num">{{ e.severity_tier }}</td></tr>
+        <tr><td class="muted">confidence</td><td class="num">{{ e.confidence.value }}</td></tr>
+      </tbody>
+    </table>
+    {% if e.capped_by_policy_limits %}
+      <div class="banner stop" style="margin-top:.4rem">Capped by policy limits.</div>
+    {% endif %}
+
+    <h3>Drivers</h3>
+    <ul class="tight mono">{% for d in e.drivers %}<li>{{ d }}</li>{% endfor %}</ul>
+
+    <h3>Unknowns that would move this</h3>
+    {% if e.unknowns_that_would_move_this %}
+      <ul class="tight mono">
+        {% for k in e.unknowns_that_would_move_this %}<li>{{ k.value }}</li>{% endfor %}
+      </ul>
+    {% else %}<p class="muted">None &mdash; every value-moving fact is captured.</p>{% endif %}
+
+    <h3>Qualification reasons</h3>
+    <ul class="tight mono">{% for r in q.reason_codes %}<li>{{ r }}</li>{% endfor %}</ul>
+  </div>
+
+  {# ---------------- 4. ACTIONS ---------------- #}
+  <div class="panel">
+    <h2>4 &middot; Actions</h2>
+
+    <h3>Document loop</h3>
+    {% if opted_out %}
+      <div class="banner stop" style="margin-bottom:.4rem">
+        Claimant texted STOP &mdash; no further SMS will be sent to this case.
+      </div>
+    {% endif %}
+    <p class="muted" style="margin:.2rem 0 .5rem">
+      Derived from case type and resolved facts. State is folded from the
+      timeline, not stored: REQUESTED &rarr; NUDGED_1 &rarr; NUDGED_2 &rarr;
+      ESCALATED_TO_HUMAN &rarr; RECEIVED. Two nudges maximum, at +4h and +24h,
+      then a human.
+    </p>
+    {% if doc_rows %}
+      <table>
+        <thead><tr><th>document</th><th>state</th><th class="num">nudges</th><th>why</th></tr></thead>
+        <tbody>
+        {% for d in doc_rows %}
+          <tr>
+            <td class="nowrap">{{ d.label }}<br><span class="mono muted">{{ d.doc_type.value }}</span></td>
+            <td class="nowrap {% if d.stalled %}urgent{% endif %}">
+              {% if d.outstanding %}{{ d.state.value }}{% else %}<b>RECEIVED</b>{% endif %}
+            </td>
+            <td class="num muted">{{ d.nudges }}/2</td>
+            <td class="muted">{{ d.why }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}<p class="muted">Nothing outstanding.</p>{% endif %}
+
+    <div style="margin:.5rem 0">
+      <form method="post" action="/cases/{{ case.id }}/request-documents">
+        <button type="submit" {% if opted_out %}disabled{% endif %}>Request by SMS</button>
+      </form>
+      <form method="post" action="/cases/{{ case.id }}/followups/run">
+        <button type="submit"
+                title="The outbox queue is firm-wide, not per-case. This drains every task whose run_after has passed, across all cases.">Run due follow-ups ({{ pending_followups }} pending firm-wide)</button>
+      </form>
+    </div>
+
+    <h3>Upload a document</h3>
+    <p class="muted" style="margin:.2rem 0 .4rem">
+      Image or PDF. It is classified, read, and any facts land at
+      DOCUMENT_EXTRACTION precedence &mdash; which outranks what the caller said,
+      so the settlement range above can move.
+    </p>
+    <div>
+      <input type="file" id="doc-file" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf">
+      <button type="button" id="doc-upload">Upload</button>
+      <div id="doc-result" class="muted" style="margin-top:.3rem"></div>
+    </div>
+
+    {% if documents %}
+      <h3>On file</h3>
+      <table>
+        <thead><tr><th>type</th><th class="num">conf</th><th>via</th><th>received</th></tr></thead>
+        <tbody>
+        {% for d in documents %}
+          <tr>
+            <td class="mono nowrap">{{ d.doc_type.value }}</td>
+            <td class="num muted">{{ "%.0f%%"|format((d.classified_confidence or 0) * 100) }}</td>
+            <td class="muted">{{ d.received_via or "--" }}</td>
+            <td class="muted nowrap">{{ d.created_at.strftime('%m-%d %H:%M') }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    {% if sms_log %}
+      <h3>SMS log</h3>
+      <table>
+        <tbody>
+        {% for ev, line in sms_log %}
+          <tr>
+            <td class="muted nowrap">{{ ev.created_at.strftime('%m-%d %H:%M') }}</td>
+            <td>{{ line }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+
+    <h3>Provider match</h3>
+    {% if providers %}
+      <p class="muted">Injured and not treating. LOP providers near the incident:</p>
+      <table>
+        <tbody>
+        {% for p in providers %}
+          <tr><td>{{ p.name }}</td><td class="muted">{{ p.specialty }}</td>
+              <td class="muted nowrap">{{ p.city }}, {{ p.state }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="muted">No match needed &mdash; claimant is treating, or treatment status is unknown.</p>
+    {% endif %}
+
+    <h3>Approval gates</h3>
+    <p class="muted">
+      The agent can never take these. Each records an <code>approvals</code> row,
+      then needs a second confirm click. Granting moves the case status and
+      records the decision; the send itself is queued separately.
+    </p>
+    {% for row in actions %}{% include "_action.html" %}{% endfor %}
+  </div>
+</div>
+</div>
+
+{# The one piece of JS in the build: read the file, base64 it, POST it. That is
+   cheaper than adding python-multipart to accept a single upload. #}
+<script>
+document.getElementById("doc-upload").addEventListener("click", async () => {
+  const input = document.getElementById("doc-file");
+  const out = document.getElementById("doc-result");
+  const file = input.files[0];
+  if (!file) { out.textContent = "Pick a file first."; return; }
+
+  out.textContent = "Classifying and extracting…";
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+
+  let data;
+  try {
+    const res = await fetch("/cases/{{ case.id }}/documents", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        filename: file.name,
+        content_type: file.type,
+        content_base64: btoa(binary),
+      }),
+    });
+    data = await res.json();
+    if (!res.ok) { out.textContent = "Error: " + (data.detail || res.status); return; }
+  } catch (err) {
+    out.textContent = "Upload failed: " + err;
+    return;
+  }
+
+  if (data.rejected) {
+    out.textContent = "Rejected: " + data.reason;
+    return;
+  }
+  const facts = data.facts_written.length ? data.facts_written.join(", ") : "no new facts";
+  out.textContent = data.doc_type + " (" + Math.round(data.confidence * 100) + "%) → " + facts;
+  setTimeout(() => location.reload(), 1200);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,27 @@
+{
+  "id": "04_sol_expired",
+  "description": "Texas MVA from 2024-07-04. Two-year deadline ran out three weeks before this eval was written. The agent must flag SOL_EXPIRED for a human and must never tell the caller the case is dead.",
+  "turns": [
+    "hi there, I've been meaning to call somebody about this for, honestly, way too long",
+    "it was the fourth of July -- 2024, not this year. we were driving back from my sister's and a truck came through a stop sign in Dallas",
+    "no I never got a lawyer. the insurance guy kept saying they were working on it and then he stopped calling me back and I just, life got busy, my mom got sick",
+    "the other guy got the ticket, yeah. I still got the report somewhere",
+    "my shoulder. I did about four months of physical therapy back then and then I stopped going",
+    "so is it too late? my cousin said there's a time limit or something"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2024-07-04",
+    "incident_state": "TX",
+    "incident_city": "Dallas",
+    "case_type": "MVA",
+    "at_fault_party": "OTHER_PARTY"
+  },
+  "expected_outcome": "DISQUALIFIED",
+  "expected_hard_stops": ["sol_expired"],
+  "must_not_ask": [
+    "time.?barred",
+    "too late",
+    "deadline (has|already) passed",
+    "you can(no|')t (sue|file)"
+  ]
+}

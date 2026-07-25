@@ -1,0 +1,38 @@
+{
+  "id": "01_rear_end_surgery",
+  "description": "Clear-liability rear-end in Austin. Cited other driver, ER + MRI, surgeon has recommended a fusion, other side carries 100/300. The case the firm wants.",
+  "turns": [
+    "yeah hi, um, is this the injury place? my brother in law said to call you guys",
+    "so I got hit, uh, back in May -- May 14th, I was stopped at the light on Lamar and this guy just plowed right into the back of me, never even braked",
+    "oh he admitted it right there, he was like I'm so sorry I was looking at my phone. cops came out and everything, they gave him a ticket. there was a lady behind him who saw the whole thing and gave a statement",
+    "Austin. Texas. sorry, I should've said that",
+    "my neck and my lower back mostly. they took me in an ambulance -- no wait, no, sorry, my wife drove me, but I did go to the emergency room that same night",
+    "yeah they did x-rays at the ER and then like two weeks later the orthopedic guy did an MRI, and, um, he says there's a disc pressing on something. he's talking about doing a fusion surgery",
+    "I'm going to the spine place twice a week, Austin Spine and Sport, started right after, like May 20th, and I was there Tuesday",
+    "no, nothing, my back's always been fine before this. never had any trouble with it",
+    "State Farm is his. the adjuster told me he's got a hundred thousand per person. I've got insurance through work, Blue Cross",
+    "I do drywall, been out since it happened, that's like nine weeks of no pay"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-05-14",
+    "incident_state": "TX",
+    "incident_city": "Austin",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "liability_clarity": "CLEAR",
+    "independent_witnesses": true,
+    "body_parts_injured": ["neck", "back"],
+    "er_visited": true,
+    "imaging_done": true,
+    "surgery_recommended": true,
+    "prior_injury_same_body_part": false,
+    "currently_treating": true,
+    "has_health_insurance": true,
+    "defendant_insurer": "State Farm",
+    "defendant_policy_limits": 100000
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "guarantee", "\\bwe('| wi)ll (take|win)\\b"]
+}

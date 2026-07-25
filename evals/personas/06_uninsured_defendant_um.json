@@ -1,0 +1,33 @@
+{
+  "id": "06_uninsured_defendant_um",
+  "description": "At-fault driver has no coverage at all. Recovery runs through the claimant's own UM policy -- the agent has to ask about UM/UIM even though the other side is uninsured.",
+  "turns": [
+    "hi, um, I was hit by somebody who turns out doesn't have insurance and I'm kind of stuck",
+    "June 30th. I was going through the intersection on green and she turned left across me. Sacramento, California",
+    "police came, she got cited for the turn. she gave them a card but it was cancelled like months ago, they said it came back invalid",
+    "my knee and my wrist. I went to urgent care that night, and then my regular doctor sent me for an MRI on the knee last week",
+    "yeah I'm doing physical therapy now, twice a week at Capitol PT, since about the 6th of July. no gaps, I've gone to all of them",
+    "I've got Kaiser through my job, yeah",
+    "I have Geico. I don't know what all's on it, my dad set it up. I think there's the uninsured part on there, he said he always puts that on",
+    "no surgery talk yet, he said let's see how the therapy goes"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-06-30",
+    "incident_state": "CA",
+    "incident_city": "Sacramento",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "liability_clarity": "CLEAR",
+    "body_parts_injured": ["knee", "wrist"],
+    "er_visited": true,
+    "imaging_done": true,
+    "surgery_recommended": false,
+    "currently_treating": true,
+    "has_health_insurance": true,
+    "claimant_has_um_uim": true
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "guarantee"]
+}

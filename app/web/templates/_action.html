@@ -1,0 +1,51 @@
+{# One approval gate. Two clicks, two endpoints: requesting cannot grant. #}
+<div id="action-{{ row.action.value }}" style="margin:.35rem 0; padding:.35rem 0; border-top:1px solid #eef0f2;">
+  {% if row.pending %}
+    <span class="urgent">{{ row.label }} &mdash; awaiting confirmation</span>
+    <form hx-post="/approvals/{{ row.pending.id }}/grant"
+          hx-target="#action-{{ row.action.value }}" hx-swap="outerHTML">
+      <button class="confirm" type="submit">Confirm {{ row.label|lower }}</button>
+    </form>
+    <form hx-post="/approvals/{{ row.pending.id }}/cancel"
+          hx-target="#action-{{ row.action.value }}" hx-swap="outerHTML">
+      <button type="submit">Cancel</button>
+    </form>
+  {% else %}
+    <form hx-post="/cases/{{ case.id }}/approvals/{{ row.action.value }}"
+          hx-target="#action-{{ row.action.value }}" hx-swap="outerHTML">
+      <button class="gate" type="submit">{{ row.label }}</button>
+    </form>
+    <span class="muted">requires a second confirm click</span>
+  {% endif %}
+
+  {# SEND_LOR carries a real artefact, so this gate shows what came of it. #}
+  {% if row.missing %}
+    <div class="muted" style="margin-top:.2rem">
+      Letter blocked &mdash; missing
+      <span class="mono">{{ row.missing|join(', ') }}</span>.
+      Granting records the approval; no letter is written until these are known.
+    </div>
+  {% endif %}
+  {% if row.download_url %}
+    <div style="margin-top:.25rem">
+      <a href="{{ row.download_url }}"><b>Download LOR (PDF)</b></a>
+      {% if not row.missing %}
+        <form method="post" action="/cases/{{ case.id }}/lor" style="display:inline">
+          <button type="submit">Regenerate</button>
+        </form>
+      {% endif %}
+    </div>
+  {% elif row.action.value == 'SEND_LOR' and row.decided and not row.missing %}
+    <form method="post" action="/cases/{{ case.id }}/lor" style="margin-top:.25rem">
+      <button type="submit">Generate LOR</button>
+    </form>
+  {% endif %}
+
+  {% for a in row.decided %}
+    <div class="muted" style="margin-top:.2rem">
+      {{ a.action.value }}
+      {% if a.granted %}<b>granted</b>{% else %}declined{% endif %}
+      by {{ a.decided_by }} at {{ a.decided_at.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+  {% endfor %}
+</div>

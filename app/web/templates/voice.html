@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Intake call</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem auto; max-width: 52rem; padding: 0 1rem; }
+    button { font: inherit; padding: .5rem 1rem; margin-right: .5rem; }
+    .note { color: #666; font-size: .875rem; }
+    #status { font-variant-numeric: tabular-nums; }
+    #stats { color: #666; font-size: .875rem; font-variant-numeric: tabular-nums; }
+    #log { margin-top: 1rem; border: 1px solid #ddd; border-radius: 4px; padding: .5rem;
+           height: 26rem; overflow-y: auto; font-size: .9rem; }
+    .row { display: flex; gap: .5rem; padding: .25rem .25rem; border-bottom: 1px solid #f0f0f0; }
+    .row:last-child { border-bottom: 0; }
+    .who { flex: 0 0 5.5rem; color: #666; font-size: .8rem; text-transform: uppercase;
+           letter-spacing: .03em; padding-top: .15rem; }
+    .body { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+    .caller .who { color: #1a5fb4; }
+    .agent .who { color: #2a7a2a; }
+    .tool { background: #fafafa; }
+    .tool .who { color: #8a5a00; }
+    .tool .body { font-family: ui-monospace, Consolas, monospace; font-size: .8rem; color: #444; }
+    .err .body { color: #b00; }
+    .meta .body { color: #666; font-size: .8rem; }
+    .ms { color: #666; font-variant-numeric: tabular-nums; font-size: .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Intake call</h1>
+  <p class="note">
+    Speak after the greeting. Facts land in <code>case_facts</code> with
+    <code>source=VOICE_TOOL_CALL</code> while you talk. This page mirrors the
+    server: transcript, every tool call, and stt-end &rarr; tts-first-byte per turn.
+  </p>
+  <button id="start">Call</button>
+  <button id="stop" disabled>Hang up</button>
+  <p id="status">idle</p>
+  <p id="stats"></p>
+  <div id="log"></div>
+
+<script>
+const IN_RATE = 16000, OUT_RATE = 24000;
+const status = document.getElementById('status');
+const stats = document.getElementById('stats');
+const logEl = document.getElementById('log');
+const startBtn = document.getElementById('start');
+const stopBtn = document.getElementById('stop');
+
+let ws, micCtx, outCtx, stream, playHead = 0, latencies = [];
+
+function say(text) { status.textContent = text; }
+
+function line(kind, who, body, extra) {
+  const row = document.createElement('div');
+  row.className = `row ${kind}`;
+  const w = document.createElement('div');
+  w.className = 'who';
+  w.textContent = who;
+  const b = document.createElement('div');
+  b.className = 'body';
+  b.textContent = body;
+  row.append(w, b);
+  if (extra) {
+    const e = document.createElement('div');
+    e.className = 'ms';
+    e.textContent = extra;
+    row.append(e);
+  }
+  // Only stick to the bottom if the reader is already there.
+  const atBottom = logEl.scrollHeight - logEl.scrollTop - logEl.clientHeight < 40;
+  logEl.append(row);
+  if (atBottom) logEl.scrollTop = logEl.scrollHeight;
+}
+
+function showStats() {
+  if (!latencies.length) return;
+  const sorted = [...latencies].sort((a, b) => a - b);
+  // True median. Picking sorted[n/2] made p50 the *upper* of two samples, so
+  // with an even turn count p50 and max were always the same number -- and
+  // with two turns, last matched them too whenever the second was slower.
+  const mid = sorted.length >> 1;
+  const p50 = Math.round(
+    sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2);
+  stats.textContent =
+    `${latencies.length} turns · last ${latencies[latencies.length - 1]} ms · ` +
+    `p50 ${p50} ms · max ${sorted[sorted.length - 1]} ms`;
+}
+
+function debug(msg) {
+  if (msg.t === 'caller') line('caller', 'caller', msg.text);
+  else if (msg.t === 'agent') line('agent', 'agent', msg.text);
+  else if (msg.t === 'tool') {
+    const args = JSON.stringify(msg.input);
+    line(msg.is_error ? 'tool err' : 'tool', msg.name, `${args} → ${msg.result}`);
+    if (msg.disqualifier) line('meta', '', `disqualifier: ${msg.disqualifier}`);
+  } else if (msg.t === 'latency') {
+    latencies.push(msg.ms);
+    showStats();
+    line('meta', '', `turn ${msg.turn} reply started`, `${msg.ms} ms`);
+  } else if (msg.t === 'case') {
+    const row = document.createElement('div');
+    row.className = 'row meta';
+    row.innerHTML = `<div class="who"></div><div class="body">case
+      <a href="/cases/${msg.case_id}" target="_blank">${msg.case_id}</a></div>`;
+    logEl.append(row);
+  } else {
+    // Nothing the server sends goes unseen -- that is the point of the page.
+    line('meta', '', JSON.stringify(msg));
+  }
+}
+
+function play(buffer) {
+  const pcm = new Int16Array(buffer);
+  if (!pcm.length) return;
+  const audio = outCtx.createBuffer(1, pcm.length, OUT_RATE);
+  const channel = audio.getChannelData(0);
+  for (let i = 0; i < pcm.length; i++) channel[i] = pcm[i] / 0x8000;
+  const source = outCtx.createBufferSource();
+  source.buffer = audio;
+  source.connect(outCtx.destination);
+  // Schedule back-to-back; 50ms of slack absorbs websocket jitter.
+  playHead = Math.max(playHead, outCtx.currentTime + 0.05);
+  source.start(playHead);
+  playHead += audio.duration;
+}
+
+async function start() {
+  startBtn.disabled = true;
+  say('connecting...');
+  logEl.textContent = '';
+  stats.textContent = '';
+  latencies = [];
+
+  outCtx = new AudioContext({ sampleRate: OUT_RATE });
+  await outCtx.resume();
+  playHead = 0;
+
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/voice/ws`);
+  ws.binaryType = 'arraybuffer';
+  // Audio arrives as binary, debug frames as JSON text, same socket.
+  ws.onmessage = (e) => {
+    if (typeof e.data !== 'string') { play(e.data); return; }
+    try {
+      debug(JSON.parse(e.data));
+    } catch (err) {
+      line('meta err', '', `bad debug frame: ${e.data}`);
+    }
+  };
+  ws.onclose = (e) => teardown(`call ended (code ${e.code})`);
+  ws.onerror = () => teardown('connection error');
+  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
+  line('meta', '', 'websocket open');
+
+  stream = await navigator.mediaDevices.getUserMedia({
+    audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+  });
+  micCtx = new AudioContext({ sampleRate: IN_RATE });
+  const mic = micCtx.createMediaStreamSource(stream);
+  // ponytail: ScriptProcessorNode is deprecated but it is ten lines and works
+  // in every current browser. Move to an AudioWorklet if the main thread ever
+  // stutters enough to drop frames.
+  const tap = micCtx.createScriptProcessor(2048, 1, 1);
+  tap.onaudioprocess = (e) => {
+    if (ws.readyState !== WebSocket.OPEN) return;
+    const input = e.inputBuffer.getChannelData(0);
+    const pcm = new Int16Array(input.length);
+    for (let i = 0; i < input.length; i++) {
+      pcm[i] = Math.max(-1, Math.min(1, input[i])) * 0x7fff;
+    }
+    ws.send(pcm.buffer);
+  };
+  // A ScriptProcessor only runs while connected to the destination, so route it
+  // through a silent gain node -- connecting it directly feeds back the mic.
+  const mute = micCtx.createGain();
+  mute.gain.value = 0;
+  mic.connect(tap);
+  tap.connect(mute);
+  mute.connect(micCtx.destination);
+
+  stopBtn.disabled = false;
+  say('on the call -- speak after the greeting');
+}
+
+function teardown(message) {
+  say(message);
+  stopBtn.disabled = true;
+  startBtn.disabled = false;
+  if (stream) stream.getTracks().forEach((t) => t.stop());
+  if (micCtx) micCtx.close();
+  if (outCtx) outCtx.close();
+  if (ws && ws.readyState === WebSocket.OPEN) ws.close();
+  stream = micCtx = outCtx = null;
+}
+
+startBtn.onclick = () => start().catch((err) => teardown(`failed: ${err}`));
+stopBtn.onclick = () => teardown('hung up');
+</script>
+</body>
+</html>

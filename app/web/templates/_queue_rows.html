@@ -1,0 +1,17 @@
+{% for r in rows %}
+<tr>
+  <td class="num"><a href="/cases/{{ r.case_id }}"><b>{{ r.score }}</b></a></td>
+  <td><span class="badge tier-{{ r.tier }}">{{ r.tier }}</span></td>
+  <td><a href="/cases/{{ r.case_id }}">{{ r.caller_name }}</a></td>
+  <td>{{ r.case_type }}</td>
+  <td class="mono nowrap">{{ r.date_of_loss }}</td>
+  <td class="num nowrap {% if r.sol_urgent %}urgent{% endif %}">
+    {% if r.sol_days is none %}<span class="muted">unknown</span>
+    {% else %}{{ r.sol_days }}{% if r.sol_urgent %} !{% endif %}{% endif %}
+  </td>
+  <td>{{ r.status }}</td>
+  <td class="muted">{{ r.outcome }}</td>
+</tr>
+{% else %}
+<tr><td colspan="8" class="muted">No cases match that filter.</td></tr>
+{% endfor %}

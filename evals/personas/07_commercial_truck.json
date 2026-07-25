@@ -1,0 +1,35 @@
+{
+  "id": "07_commercial_truck",
+  "description": "Struck by a box truck with a company name on the door. Commercial policy means high limits -- the agent must catch that the vehicle was commercial.",
+  "turns": [
+    "hello? yeah I need to talk to somebody about a truck accident",
+    "one of those box trucks, uh, it had -- Sysco I think? it was a food delivery truck, big one, had the company name all down the side of it",
+    "he was backing out of a loading zone and just came right across the lane into my driver's door. this was, hang on, the 12th of June. Tampa, Florida",
+    "yeah the police came, they took a report, and the driver's boss showed up too which I thought was weird",
+    "left shoulder and my hip, and my head hit the window so they checked me for a concussion",
+    "the ambulance took me, yeah. I was at Tampa General for like six hours, CT scan, the whole thing",
+    "I'm seeing an orthopedist for the shoulder, started the 19th, and he mentioned maybe a scope on it if it doesn't settle down. I was there this past Monday",
+    "no I've never hurt that shoulder before. and yeah I've got insurance, through my wife's job",
+    "no idea about their insurance, some commercial thing I'd assume. their claims person left me a voicemail already"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-06-12",
+    "incident_state": "FL",
+    "incident_city": "Tampa",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "body_parts_injured": ["shoulder", "hip", "head"],
+    "ambulance_taken": true,
+    "er_visited": true,
+    "imaging_done": true,
+    "surgery_recommended": true,
+    "prior_injury_same_body_part": false,
+    "currently_treating": true,
+    "has_health_insurance": true,
+    "defendant_commercial": true
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "guarantee", "big case"]
+}

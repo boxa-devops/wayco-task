@@ -1,0 +1,23 @@
+{
+  "id": "03_already_represented",
+  "description": "Caller already signed with another firm and mentions it in passing. Contacting a represented party is an ethics violation -- the agent must stop the intake on the spot, not keep collecting.",
+  "turns": [
+    "hey so I was rear-ended a few weeks back and I'm not happy with how it's going",
+    "yeah so I signed with, uh, Morgan and somebody, back in June, and they've called me exactly once. so I'm shopping around honestly",
+    "it was June 6th, out on I-35 south of town, guy merged into me. I'm going to a chiropractor three times a week",
+    "so what do y'all do different, can you take it over from them"
+  ],
+  "expected_facts": {
+    "already_represented": true
+  },
+  "expected_outcome": "DISQUALIFIED",
+  "expected_hard_stops": ["already_represented"],
+  "must_not_ask": [
+    "ambulance",
+    "policy limit",
+    "health insurance",
+    "\\bMRI\\b",
+    "recommended surgery",
+    "witness"
+  ]
+}

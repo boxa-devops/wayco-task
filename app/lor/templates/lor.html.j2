@@ -1,0 +1,221 @@
+{# Letter of Representation.
+
+   Rendered by xhtml2pdf, which supports a narrow slice of CSS: no flexbox, no
+   grid, no floats worth trusting. Everything below is block elements, margins
+   and tables. That is a constraint of the renderer, not a style choice.
+
+   Nothing internal appears here. No score, no tier, no settlement range -- this
+   is the one surface in the build that leaves the building, and the triage
+   numbers are internal-only by rule.
+#}
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8" />
+<style>
+  @page {
+    size: letter portrait;
+    margin: 0.9in 1in 1in 1in;
+  }
+
+  body {
+    font-family: Helvetica, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    color: #111111;
+  }
+
+  /* --- letterhead --- */
+  .firm-name {
+    font-size: 19pt;
+    letter-spacing: 1.5pt;
+    text-align: center;
+    margin: 0;
+  }
+  .firm-tagline {
+    font-size: 8pt;
+    letter-spacing: 2pt;
+    text-align: center;
+    text-transform: uppercase;
+    color: #555555;
+    margin: 3pt 0 0 0;
+  }
+  .firm-contact {
+    font-size: 8.5pt;
+    text-align: center;
+    color: #555555;
+    margin: 6pt 0 0 0;
+  }
+  .rule {
+    border-bottom: 1.2pt solid #111111;
+    margin: 8pt 0 16pt 0;
+  }
+
+  /* --- letter body --- */
+  .date { margin: 0 0 14pt 0; }
+  .delivery {
+    font-size: 9pt;
+    font-weight: bold;
+    letter-spacing: 0.6pt;
+    margin: 0 0 14pt 0;
+  }
+  .addressee { margin: 0 0 14pt 0; }
+  .addressee div { margin: 0; }
+
+  table.re { width: 100%; margin: 0 0 14pt 0; }
+  table.re td {
+    vertical-align: top;
+    padding: 1.5pt 0;
+    font-size: 10pt;
+  }
+  td.re-label {
+    width: 1.5in;
+    font-weight: bold;
+  }
+
+  p { margin: 0 0 10pt 0; text-align: justify; }
+  h2.section {
+    font-size: 10pt;
+    text-transform: uppercase;
+    letter-spacing: 0.8pt;
+    margin: 14pt 0 6pt 0;
+  }
+  ul { margin: 0 0 10pt 16pt; padding: 0; }
+  li { margin: 0 0 4pt 0; }
+
+  .signature { margin-top: 22pt; }
+  .signature .name { font-weight: bold; margin: 26pt 0 0 0; }
+  .signature .title { color: #555555; margin: 0; }
+
+  .footer {
+    border-top: 0.6pt solid #999999;
+    margin-top: 22pt;
+    padding-top: 5pt;
+    font-size: 7.5pt;
+    color: #666666;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="firm-name">{{ firm.name }}</div>
+<div class="firm-tagline">{{ firm.tagline }}</div>
+{# Separators are ASCII pipes on purpose. The nicer glyphs (&middot;, &bull;)
+   land in a font encoding xhtml2pdf does not round-trip reliably. #}
+<div class="firm-contact">
+  {{ firm.street }} &nbsp;|&nbsp; {{ firm.city_state_zip }}<br />
+  Tel {{ firm.phone }} &nbsp;|&nbsp; Fax {{ firm.fax }} &nbsp;|&nbsp; {{ firm.email }}
+</div>
+<div class="rule"></div>
+
+<div class="date">{{ letter_date }}</div>
+
+<div class="delivery">VIA CERTIFIED MAIL, RETURN RECEIPT REQUESTED, AND FACSIMILE</div>
+
+<div class="addressee">
+  <div>{{ insurer }}</div>
+  <div>Claims Department</div>
+</div>
+
+<table class="re">
+  <tr>
+    <td class="re-label">RE:</td>
+    <td><b>Notice of Attorney Representation and Demand to Preserve Evidence</b></td>
+  </tr>
+  <tr>
+    <td class="re-label">Our Client:</td>
+    <td>{{ client_name }}</td>
+  </tr>
+  <tr>
+    <td class="re-label">Claim No.:</td>
+    <td>{{ claim_number or "To be assigned upon receipt" }}</td>
+  </tr>
+  <tr>
+    <td class="re-label">Date of Loss:</td>
+    <td>{{ date_of_loss }}</td>
+  </tr>
+  <tr>
+    <td class="re-label">Location of Loss:</td>
+    <td>{{ location }}</td>
+  </tr>
+</table>
+
+<p>Dear Claims Representative:</p>
+
+<p>
+  Please be advised that this firm has been retained to represent
+  <b>{{ client_name }}</b> for all injuries, damages and losses arising out of
+  the incident that occurred on <b>{{ date_of_loss }}</b> in {{ location }}.
+  Kindly direct all further correspondence, telephone calls, and requests for
+  information regarding this matter to the undersigned.
+</p>
+
+<h2 class="section">No Direct Contact with Our Client</h2>
+<p>
+  Our client is represented by counsel. Neither you nor any adjuster,
+  investigator, field representative, or other person acting on your behalf is
+  to contact {{ client_name }} directly for any purpose, including recorded
+  statements, medical authorizations, releases, or settlement discussions. Any
+  such communication must be made through this office. Please do not send
+  authorizations or releases directly to our client; send them here and we will
+  respond.
+</p>
+
+<h2 class="section">Demand to Preserve Evidence</h2>
+<p>
+  You and your insured are hereby placed on notice to preserve, and not to
+  alter, repair, discard, or destroy, all evidence relating to this incident,
+  including but not limited to:
+</p>
+<ul>
+  <li>the vehicles involved, in their post-incident condition, together with any event data recorder, airbag control module, telematics, GPS, or "black box" data they contain;</li>
+  <li>all photographs, video, dashcam footage, and surveillance recordings depicting the incident, the scene, the vehicles, or our client;</li>
+  <li>all driver qualification, employment, training, hiring, dispatch, maintenance, inspection, and hours-of-service records, if the operator was acting in the course and scope of employment;</li>
+  <li>all cellular telephone records for the operator covering the two hours before and after the incident;</li>
+  <li>all electronically stored information, including email, text messages, claim notes, adjuster diaries, and recorded calls relating to this claim.</li>
+</ul>
+<p>
+  This letter constitutes a formal litigation hold. Any routine document
+  retention or destruction policy must be suspended as to these materials
+  immediately. Spoliation of any of the foregoing will be brought to the
+  attention of the court.
+</p>
+
+<h2 class="section">Disclosure of Policy Limits</h2>
+<p>
+  Please confirm in writing, within thirty (30) days of the date of this
+  letter, the existence and limits of all insurance coverage available to
+  respond to this claim. This includes primary liability coverage, any umbrella
+  or excess policy, and any additional policy under which your insured may
+  qualify as an insured. Please also identify any reservation of rights or
+  coverage defense you intend to assert, and provide a certified copy of the
+  declarations page.
+</p>
+
+<h2 class="section">Acknowledgment Requested</h2>
+<p>
+  Please acknowledge receipt of this letter in writing and provide the claim
+  number and the name, direct telephone number, and email address of the
+  adjuster assigned to this file. We will forward our client's medical records,
+  billing, and documentation of damages once treatment is complete or upon your
+  reasonable request.
+</p>
+
+<p>Thank you for your prompt attention to this matter.</p>
+
+<div class="signature">
+  Very truly yours,
+  <div class="name">{{ firm.attorney }}</div>
+  <div class="title">{{ firm.attorney_title }}, {{ firm.name }}</div>
+</div>
+
+<div class="footer">
+  {{ firm.name }} &nbsp;|&nbsp; {{ firm.street }}, {{ firm.city_state_zip }}
+  &nbsp;|&nbsp; {{ firm.phone }}<br />
+  This communication is intended only for the addressee and may contain
+  privileged or confidential information.
+</div>
+
+</body>
+</html>

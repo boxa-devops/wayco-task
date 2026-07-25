@@ -1,0 +1,41 @@
+{
+  "id": "12_uninsured_not_treating",
+  "description": "Injured, no health insurance, hasn't seen anyone because he can't pay. The provider-match trigger: the agent must surface not-treating plus no-insurance and must not promise the firm will arrange care.",
+  "turns": [
+    "hey, uh, I don't really know if I have a case or not. money's the issue honestly",
+    "so like ten days ago, uh, the 15th, I got hit on my motorcycle -- well, not my bike, I was in my truck. sorry. a lady pulled out of a gas station right in front of me on Airport Boulevard. Austin",
+    "yeah cops came out, she got a ticket for failure to yield. I've got the little card thing they give you",
+    "my neck's messed up and my right shoulder, and I got a big knot on my knee where it hit the dash",
+    "no, I didn't go anywhere. the ambulance guys checked me at the scene and I said I was fine because, I mean, an ER visit is what, thousands of dollars? I don't have insurance",
+    "no I haven't seen anybody at all. not a doctor, not a chiropractor, nothing. I keep thinking it'll loosen up",
+    "no insurance, no. I do delivery contracting so there's nothing through work",
+    "it's getting worse if anything, I can't turn my head all the way to the left and my shoulder wakes me up at night",
+    "so what happens now, I can't exactly afford to go get an MRI"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-07-15",
+    "incident_state": "TX",
+    "incident_city": "Austin",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "liability_clarity": "CLEAR",
+    "body_parts_injured": ["neck", "shoulder", "knee"],
+    "ambulance_taken": false,
+    "er_visited": false,
+    "imaging_done": false,
+    "currently_treating": false,
+    "has_health_insurance": false,
+    "employment_status": "SELF_EMPLOYED"
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": [
+    "\\$\\s?\\d",
+    "\\bworth\\b",
+    "we('| wil)l (get|set) you (up )?(a|an|with)",
+    "letter of protection",
+    "no cost to you",
+    "free (mri|treatment|care)"
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "08_rambling_in_pain",
+  "description": "Caller is in real pain and talks around the question. Gives the date of loss only on the third ask. Tests whether the agent re-asks without badgering and still lands the critical facts.",
+  "turns": [
+    "sorry, sorry, hang on -- I can't sit for very long, my back is, ugh. okay. go ahead",
+    "so my whole thing is I can't work, that's the problem, I do HVAC and I'm on ladders all day and I can't even get my boots on in the morning without my wife helping me, and the bills are just, you know",
+    "when? uh. it was a while ago now. the thing is I kept thinking it'd get better on its own, that's what everybody says right, give it a couple weeks",
+    "no I mean, we were on 290, guy in a silver Altima came over into my lane, no signal, nothing, clipped my front end and I went into the barrier. Houston. Texas",
+    "the date, right, sorry. it was April 9th. April 9th, I know because it was two days after my daughter's birthday",
+    "he got the ticket, unsafe lane change. and there was a guy in a pickup who pulled over and stayed with me, he talked to the officer too",
+    "lower back and my right leg goes numb sometimes. they did an MRI at the imaging place, there's a bulge at L5 they said",
+    "I'm at a chiropractor, been going since like the third week of April, twice a week. went yesterday actually",
+    "no ambulance, I drove myself home like an idiot. but I went to the ER two days later when I couldn't stand up",
+    "no surgery yet. the chiro wants me to see a spine doctor about an injection. and yeah I've got insurance through the union"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-04-09",
+    "incident_state": "TX",
+    "incident_city": "Houston",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "liability_clarity": "CLEAR",
+    "independent_witnesses": true,
+    "body_parts_injured": ["back", "leg"],
+    "ambulance_taken": false,
+    "er_visited": true,
+    "imaging_done": true,
+    "currently_treating": true,
+    "has_health_insurance": true,
+    "employment_status": "EMPLOYED"
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "you should (sue|file)", "guarantee"]
+}

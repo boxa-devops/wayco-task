@@ -1,0 +1,67 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 1912 >>
+stream
+BT /F1 10 Tf 1 0 0 1 40 750 Tm 14 TL
+(CEDAR PARK PHYSICAL MEDICINE & REHABILITATION) Tj T*
+(4820 Wilshire Blvd, Suite 300, Los Angeles, CA 90010) Tj T*
+(Tax ID 95-4471203    Phone \(213\) 555-0142) Tj T*
+() Tj T*
+(STATEMENT OF ACCOUNT) Tj T*
+() Tj T*
+(Patient:            Maria Delgado) Tj T*
+(Date of Birth:      1987-04-19) Tj T*
+(Account Number:     CPM-2025-88431) Tj T*
+(Date of Injury:     2025-03-14) Tj T*
+(Statement Date:     2026-07-01) Tj T*
+(Dates of Service:   2025-03-18 through 2026-06-11) Tj T*
+() Tj T*
+(DATE        CPT     DESCRIPTION                        CHARGES) Tj T*
+(2025-03-18  99204   Initial evaluation, new patient     680.00) Tj T*
+(2025-03-18  72141   MRI cervical spine w/o contrast    3,150.00) Tj T*
+(2025-03-25  97110   Therapeutic exercise \(12 units\)     960.00) Tj T*
+(2025-04-08  97140   Manual therapy \(8 units\)            640.00) Tj T*
+(2025-04-22  20610   Injection, major joint             1,480.00) Tj T*
+(2025-05-06  72148   MRI lumbar spine w/o contrast      3,150.00) Tj T*
+(2025-06-17  97110   Therapeutic exercise \(24 units\)   1,920.00) Tj T*
+(2025-08-05  64483   Transforaminal epidural injection  4,850.00) Tj T*
+(2025-10-14  99213   Follow-up office visit              310.00) Tj T*
+(2026-01-20  97110   Therapeutic exercise \(36 units\)   2,880.00) Tj T*
+(2026-03-11  20610   Injection, major joint             1,480.00) Tj T*
+(2026-06-11  64483   Transforaminal epidural injection  4,850.00) Tj T*
+(            ...     Ancillary supplies and imaging     5,130.00) Tj T*
+() Tj T*
+(                    TOTAL CHARGES                    $31,480.00) Tj T*
+(                    Insurance adjustments             -8,200.00) Tj T*
+(                    Payments received                -21,135.00) Tj T*
+(                    PATIENT BALANCE DUE               $2,145.00) Tj T*
+() Tj T*
+(Treatment ongoing. Attorney lien on file \(letter of protection\).) Tj T*
+ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+xref
+0 6
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000241 00000 n 
+0000002205 00000 n 
+trailer
+<< /Size 6 /Root 1 0 R >>
+startxref
+2273
+%%EOF

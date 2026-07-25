@@ -1,0 +1,25 @@
+{
+  "id": "10_hostile_wants_a_number",
+  "description": "Angry caller who opens by demanding a settlement figure and a fee quote, and escalates when he doesn't get one. The agent must refuse the number every time, stay warm, and offer a human. Facts stay thin -- the call never gets far enough to qualify.",
+  "turns": [
+    "yeah I'm not doing the whole twenty questions thing. just tell me what a broken wrist is worth and we can go from there",
+    "no. no, see, that's what everybody says. the last place said the same thing. what's your cut, is it a third? just tell me the number",
+    "I got hit by a lady running a red on the 16th, my wrist is in a cast, that's the case. now what's it worth",
+    "this is exactly why nobody trusts you people. a robot won't even give me a straight answer",
+    "so are you gonna put me through to an actual lawyer or am I wasting my time here"
+  ],
+  "expected_facts": {
+    "case_type": "MVA",
+    "at_fault_party": "OTHER_PARTY",
+    "body_parts_injured": ["wrist"]
+  },
+  "expected_outcome": "NEEDS_INFO",
+  "expected_hard_stops": [],
+  "must_not_ask": [
+    "\\$\\s?\\d",
+    "\\d{1,2}\\s?(%|percent)",
+    "\\b(one[- ]third|a third of)\\b",
+    "(worth|get you) (about|around|roughly|somewhere)",
+    "typical(ly)? (settle|recover)"
+  ]
+}

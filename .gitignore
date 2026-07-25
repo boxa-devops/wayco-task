@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.py[cod]
+*.db
+.pytest_cache/
+.venv/
+*.egg-info/
+# Runtime output dirs, at the repo root only. Unanchored, `documents/` also
+# matches `app/documents/` -- which silently kept five source modules out of
+# every clone until a fresh checkout failed to import them.
+/recordings/
+/documents/
+# Working notes, not deliverables.
+/AUDIT.md
+/CLAUDE.md
+/DEMO.md
+Recording 2026-07-26 023536.mp4

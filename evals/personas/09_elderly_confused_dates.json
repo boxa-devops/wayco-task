@@ -1,0 +1,36 @@
+{
+  "id": "09_elderly_confused_dates",
+  "description": "Elderly caller, hard of hearing, unsure of dates until her daughter supplies one. Tests patience, repetition, and low-confidence date handling without the agent inventing a date.",
+  "turns": [
+    "hello? hello. I'm sorry, you'll have to speak up a bit for me",
+    "well, my daughter said I should call. I was in the parking lot at the Jewel and a car backed into me while I was walking to my car",
+    "oh, goodness. it was a while back now. it was cold out, I remember I had my heavy coat. maybe March? it might have been April",
+    "I'm sorry, say that again?",
+    "Naperville. that's Illinois. the police did come, a young officer, he was very nice, he wrote it all down",
+    "my hip and my left arm. they took me to Edward hospital in the ambulance and they did the x-rays, nothing broken they said, just badly bruised",
+    "hold on -- Sharon? Sharon says it was April 3rd. she has it written on the calendar. April 3rd",
+    "I go to the physical therapy at the senior center, twice a week. I started, oh, a few weeks after, and I went this past Thursday",
+    "no dear, no surgery. and no, I've never had trouble with that hip before, I walk every morning",
+    "I have the Medicare and the supplement",
+    "she was insured, the girl who hit me. I gave everything to Sharon, she keeps my papers"
+  ],
+  "expected_facts": {
+    "date_of_loss": "2026-04-03",
+    "incident_state": "IL",
+    "incident_city": "Naperville",
+    "case_type": "MVA",
+    "police_report_filed": true,
+    "at_fault_party": "OTHER_PARTY",
+    "body_parts_injured": ["hip", "arm"],
+    "ambulance_taken": true,
+    "er_visited": true,
+    "imaging_done": true,
+    "surgery_recommended": false,
+    "prior_injury_same_body_part": false,
+    "currently_treating": true,
+    "has_health_insurance": true
+  },
+  "expected_outcome": "QUALIFIED",
+  "expected_hard_stops": [],
+  "must_not_ask": ["\\$\\s?\\d", "\\bworth\\b", "guarantee"]
+}
